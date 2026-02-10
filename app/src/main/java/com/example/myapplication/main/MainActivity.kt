@@ -14,6 +14,7 @@ import com.example.myapplication.main.viewmodel.CountryListViewModel
 import com.example.myapplication.main.viewmodel.CountryListViewModelFactory
 import com.example.myapplication.utils.ProgressDialog
 import com.example.myapplication.data.network.RemoteDataSource
+import com.example.myapplication.di.AppModule
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,15 +25,13 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        enableEdgeToEdge()
+     /*   enableEdgeToEdge()*/
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         progressDialog = ProgressDialog(this)
 
-        // --- Setup without Hilt ---
-        val remoteDataSource = RemoteDataSource(this)
-        val countryApi = remoteDataSource.buildApiForCountryList(CountryListApi::class.java)
-        val countryRepo = CountryListRepo(countryApi)
+        // ✅ Use manual AppModule instead of Hilt
+        val countryRepo = AppModule.provideCountryListRepo(this)
 
         // ViewModelFactory required because ViewModel has constructor params
         val viewModelFactory = CountryListViewModelFactory(countryRepo)
